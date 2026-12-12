@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Register · Employee Management System{% endblock %}
+
+{% block content %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <section class="card shadow-sm auth-card" aria-labelledby="register-heading">
+    <div class="card-body p-4">
+      <div class="mb-4">
+        <span class="badge text-bg-primary mb-2">Employee Management System</span>
+        <h1 id="register-heading" class="h4 fw-bold mb-1">Create your account</h1>
+        <p class="text-body-secondary small mb-0">Register to manage and explore your organization's workforce.</p>
+      </div>
+
+      <div id="register-banner" class="alert alert-danger d-none" role="alert"></div>
+
+      <form id="register-form" novalidate>
+        <div class="mb-3">
+          <label for="register-full-name" class="form-label">Full Name <span class="text-danger">*</span></label>
+          <input
+            id="register-full-name"
+            name="full_name"
+            type="text"
+            class="form-control"
+            placeholder="Jane Doe"
+            autocomplete="name"
+            required
+            minlength="2"
+            maxlength="120"
+          >
+          <div class="invalid-feedback" data-error-for="full_name"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="register-email" class="form-label">Email Address <span class="text-danger">*</span></label>
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            class="form-control"
+            placeholder="jane@company.com"
+            autocomplete="email"
+            required
+          >
+          <div class="invalid-feedback" data-error-for="email"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="register-role" class="form-label">Access Role <span class="text-danger">*</span></label>
+          <select id="register-role" name="role" class="form-select">
+            <option value="HR_MANAGER" selected>HR Manager (Full CRUD Access)</option>
+            <option value="VIEWER">Viewer (Read-Only Directory)</option>
+          </select>
+          <div class="invalid-feedback" data-error-for="role"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="register-password" class="form-label">Password <span class="text-danger">*</span></label>
+          <div class="input-group has-validation">
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              class="form-control"
+              placeholder="Minimum 8 characters"
+              autocomplete="new-password"
+              required
+              minlength="8"
+            >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-toggle-password="register-password"
+              aria-label="Toggle password visibility"
+            >Show</button>
+            <div class="invalid-feedback" data-error-for="password"></div>
+          </div>
+          <div class="form-text">Use at least 8 characters, avoiding common or all-numeric passwords.</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="register-confirm-password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+          <div class="input-group has-validation">
+            <input
+              id="register-confirm-password"
+              name="confirm_password"
+              type="password"
+              class="form-control"
+              placeholder="Re-enter password"
+              autocomplete="new-password"
+              required
+            >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-toggle-password="register-confirm-password"
+              aria-label="Toggle confirm password visibility"
+            >Show</button>
+            <div class="invalid-feedback" data-error-for="confirm_password"></div>
+          </div>
+        </div>
+
+        <button id="register-submit" type="submit" class="btn btn-primary w-100">Create Account</button>
+      </form>
+
+      <div class="text-center mt-3 small text-body-secondary">
+        Already have an account? <a href="/login/" class="text-decoration-none">Sign in</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

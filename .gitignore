@@ -1,0 +1,8 @@
+migrations/
+.env
+*.pyc
+__pycache__/
+.vscode/
+.idea/
+venv/
+db.sqlite3

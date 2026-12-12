@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Employee Directory · Employee Management System{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" href="/employees/">Employee Management System</a>
+
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <div class="d-flex align-items-center gap-2 px-3 py-1 bg-light border rounded-pill">
+        <span id="header-user-avatar" class="badge rounded-pill text-bg-primary">
+          {{ current_user.full_name|slice:":1"|upper|default:"U" }}
+        </span>
+        <div class="lh-sm">
+          <div id="header-user-name" class="small fw-semibold">{{ current_user.full_name }}</div>
+          <div id="header-user-role" class="text-body-secondary" style="font-size: 0.72rem;">{{ current_user.get_role_display }}</div>
+        </div>
+      </div>
+
+      <button
+        id="open-add-modal-btn"
+        type="button"
+        class="btn btn-primary btn-sm{% if not current_user.can_write_employees %} d-none{% endif %}"
+      >
+        + Add Employee
+      </button>
+
+      <button id="logout-btn" type="button" class="btn btn-outline-secondary btn-sm">
+        Logout
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid px-4 py-4">
+  <div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Employee Directory</h1>
+    <p class="text-body-secondary mb-0">Search, filter, and manage employee records across your organization.</p>
+  </div>
+
+  <!-- Summary KPI Cards -->
+  <section class="row g-3 mb-4" aria-label="Employee summary statistics">
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body py-3">
+          <div class="text-body-secondary small fw-semibold mb-1">Total Employees</div>
+          <div id="stat-total" class="h4 fw-bold mb-0">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body py-3">
+          <div class="text-body-secondary small fw-semibold mb-1">Active</div>
+          <div id="stat-active" class="h4 fw-bold text-success mb-0">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body py-3">
+          <div class="text-body-secondary small fw-semibold mb-1">On Leave</div>
+          <div id="stat-on-leave" class="h4 fw-bold text-warning mb-0">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body py-3">
+          <div class="text-body-secondary small fw-semibold mb-1">Inactive</div>
+          <div id="stat-inactive" class="h4 fw-bold text-secondary mb-0">0</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search and Compound Filters -->
+  <section class="card shadow-sm mb-4" aria-label="Search and filter employees">
+    <div class="card-body">
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-12 col-md">
+          <input
+            id="search-input"
+            type="search"
+            class="form-control"
+            placeholder="Search by full name, email, employee ID, or phone..."
+            aria-label="Search employees by full name, email, employee ID, or phone"
+          >
+        </div>
+        <div class="col-auto d-flex align-items-center gap-2">
+          <span id="active-filter-badge" class="badge text-bg-primary d-none">0 active</span>
+          <button id="clear-filters-btn" type="button" class="btn btn-outline-secondary" disabled>
+            Clear Filters
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-2">
+        <div class="col-6 col-md-4 col-xl-2">
+          <label for="filter-department" class="form-label small text-body-secondary mb-1">Department</label>
+          <select id="filter-department" class="form-select form-select-sm">
+            <option value="">All Departments</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+          <label for="filter-designation" class="form-label small text-body-secondary mb-1">Designation</label>
+          <select id="filter-designation" class="form-select form-select-sm">
+            <option value="">All Designations</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-4 col-xl-2">
+          <label for="filter-status" class="form-label small text-body-secondary mb-1">Status</label>
+          <select id="filter-status" class="form-select form-select-sm">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="OnLeave">On Leave</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-3 col-xl-1">
+          <label for="filter-salary-min" class="form-label small text-body-secondary mb-1">Min Salary</label>
+          <input id="filter-salary-min" type="number" min="0" step="100" class="form-control form-control-sm" placeholder="40000">
+        </div>
+
+        <div class="col-6 col-md-3 col-xl-1">
+          <label for="filter-salary-max" class="form-label small text-body-secondary mb-1">Max Salary</label>
+          <input id="filter-salary-max" type="number" min="0" step="100" class="form-control form-control-sm" placeholder="150000">
+        </div>
+
+        <div class="col-6 col-md-3 col-xl-2">
+          <label for="filter-date-start" class="form-label small text-body-secondary mb-1">Joined From</label>
+          <input id="filter-date-start" type="date" class="form-control form-control-sm">
+        </div>
+
+        <div class="col-6 col-md-3 col-xl-2">
+          <label for="filter-date-end" class="form-label small text-body-secondary mb-1">Joined To</label>
+          <input id="filter-date-end" type="date" class="form-control form-control-sm">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Employee Directory Table -->
+  <section class="card shadow-sm" aria-label="Employee records">
+    <div class="card-header bg-white py-2 d-flex align-items-center justify-content-between">
+      <span id="table-count-label" class="small text-body-secondary fw-medium">Loading employees...</span>
+    </div>
+
+    <div id="table-wrapper" class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="sortable text-nowrap" data-sort="employee_id">
+              Employee ID <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="sortable text-nowrap" data-sort="full_name">
+              Full Name <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th class="sortable text-nowrap" data-sort="department">
+              Department <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="sortable text-nowrap" data-sort="designation">
+              Designation <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="sortable text-nowrap" data-sort="salary">
+              Salary <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="sortable text-nowrap" data-sort="joining_date">
+              Joining Date <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="sortable text-nowrap" data-sort="status">
+              Status <span class="sort-indicator text-body-secondary small">⇅</span>
+            </th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="employees-tbody"></tbody>
+      </table>
+    </div>
+
+    <div id="empty-state" class="text-center py-5 px-3 d-none">
+      <h2 class="h5 fw-semibold mb-1">No employees found</h2>
+      <p class="text-body-secondary small mb-3">Try adjusting your search query or clearing active filters.</p>
+      <button id="empty-reset-btn" type="button" class="btn btn-outline-secondary btn-sm">Clear Filters</button>
+    </div>
+
+    <div class="card-footer bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <div class="d-flex align-items-center gap-2 small text-body-secondary">
+        <label for="page-size-select" class="mb-0">Rows per page:</label>
+        <select id="page-size-select" class="form-select form-select-sm w-auto">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+        </select>
+        <span id="pagination-page-summary">Page 1 of 1</span>
+      </div>
+
+      <nav aria-label="Employee directory pagination">
+        <ul id="pagination-controls" class="pagination pagination-sm mb-0"></ul>
+      </nav>
+    </div>
+  </section>
+</main>
+
+<!-- Add / Edit Employee Modal -->
+<div id="employee-modal" class="modal fade" tabindex="-1" aria-labelledby="employee-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="employee-modal-title" class="modal-title h5 fw-bold">Add Employee</h2>
+        <button id="close-employee-modal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <form id="employee-form" novalidate>
+        <div class="modal-body">
+          <div id="employee-form-banner" class="alert alert-danger d-none" role="alert"></div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="emp-employee-id" class="form-label">Employee ID <span class="text-danger">*</span></label>
+              <input
+                id="emp-employee-id"
+                name="employee_id"
+                type="text"
+                class="form-control"
+                placeholder="e.g. EMP-101"
+                maxlength="32"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="employee_id"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-full-name" class="form-label">Full Name <span class="text-danger">*</span></label>
+              <input
+                id="emp-full-name"
+                name="full_name"
+                type="text"
+                class="form-control"
+                placeholder="e.g. Priya Sharma"
+                maxlength="120"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="full_name"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-email" class="form-label">Email Address <span class="text-danger">*</span></label>
+              <input
+                id="emp-email"
+                name="email"
+                type="email"
+                class="form-control"
+                placeholder="e.g. priya@company.com"
+                maxlength="255"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="email"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+              <input
+                id="emp-phone"
+                name="phone"
+                type="tel"
+                class="form-control"
+                placeholder="e.g. +1-555-014-8821"
+                maxlength="24"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="phone"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-department" class="form-label">Department <span class="text-danger">*</span></label>
+              <input
+                id="emp-department"
+                name="department"
+                type="text"
+                list="department-options"
+                class="form-control"
+                placeholder="e.g. Engineering"
+                maxlength="80"
+                required
+              >
+              <datalist id="department-options"></datalist>
+              <div class="invalid-feedback" data-error-for="department"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-designation" class="form-label">Designation <span class="text-danger">*</span></label>
+              <input
+                id="emp-designation"
+                name="designation"
+                type="text"
+                list="designation-options"
+                class="form-control"
+                placeholder="e.g. Senior Software Engineer"
+                maxlength="100"
+                required
+              >
+              <datalist id="designation-options"></datalist>
+              <div class="invalid-feedback" data-error-for="designation"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-salary" class="form-label">Annual Salary ($) <span class="text-danger">*</span></label>
+              <input
+                id="emp-salary"
+                name="salary"
+                type="number"
+                min="0"
+                step="0.01"
+                class="form-control"
+                placeholder="e.g. 92000.00"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="salary"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-joining-date" class="form-label">Joining Date <span class="text-danger">*</span></label>
+              <input
+                id="emp-joining-date"
+                name="joining_date"
+                type="date"
+                class="form-control"
+                required
+              >
+              <div class="invalid-feedback" data-error-for="joining_date"></div>
+            </div>
+
+            <div class="col-md-6">
+              <label for="emp-status" class="form-label">Employment Status <span class="text-danger">*</span></label>
+              <select id="emp-status" name="status" class="form-select" required>
+                <option value="Active">Active</option>
+                <option value="OnLeave">On Leave</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <div class="invalid-feedback" data-error-for="status"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancel-employee-modal" type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button id="employee-submit-btn" type="submit" class="btn btn-primary">Save Employee</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="delete-modal" class="modal fade" tabindex="-1" aria-labelledby="delete-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title h6 fw-bold">Delete Employee</h2>
+        <button id="close-delete-modal" type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="mb-0 small text-body-secondary">
+          Are you sure you want to permanently remove
+          <strong id="delete-target-label" class="text-body"></strong>?
+          This action cannot be undone.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancel-delete-modal" type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="btn btn-danger btn-sm">Delete Employee</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/employees.js' %}"></script>
+{% endblock %}

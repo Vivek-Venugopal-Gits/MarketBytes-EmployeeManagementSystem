@@ -1,0 +1,14 @@
+/* Minimal overrides on top of Bootstrap 5 */
+body {
+  background-color: #f8f9fa;
+}
+
+.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+
+.auth-card {
+  max-width: 440px;
+  width: 100%;
+}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sign In · Employee Management System{% endblock %}
+
+{% block content %}
+<main class="min-vh-100 d-flex align-items-center justify-content-center p-3">
+  <section class="card shadow-sm auth-card" aria-labelledby="login-heading">
+    <div class="card-body p-4">
+      <div class="mb-4">
+        <span class="badge text-bg-primary mb-2">Employee Management System</span>
+        <h1 id="login-heading" class="h4 fw-bold mb-1">Welcome back</h1>
+        <p class="text-body-secondary small mb-0">Sign in with your work email to access the employee directory.</p>
+      </div>
+
+      <div id="login-info-banner" class="alert d-none" role="status"></div>
+      <div id="login-banner" class="alert alert-danger d-none" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="mb-3">
+          <label for="login-email" class="form-label">Email Address <span class="text-danger">*</span></label>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            class="form-control"
+            placeholder="you@company.com"
+            autocomplete="email"
+            required
+          >
+          <div class="invalid-feedback" data-error-for="email"></div>
+        </div>
+
+        <div class="mb-3">
+          <label for="login-password" class="form-label">Password <span class="text-danger">*</span></label>
+          <div class="input-group has-validation">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              class="form-control"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-toggle-password="login-password"
+              aria-label="Toggle password visibility"
+            >Show</button>
+            <div class="invalid-feedback" data-error-for="password"></div>
+          </div>
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn-primary w-100">Sign In</button>
+      </form>
+
+      <div class="text-center mt-3 small text-body-secondary">
+        Don't have an account? <a href="/register/" class="text-decoration-none">Create an account</a>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'js/auth.js' %}"></script>
+{% endblock %}
